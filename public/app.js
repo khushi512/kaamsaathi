@@ -1,9 +1,10 @@
 /**
- * KaamSaathi (कामसाथी) - Voice AI Core Engine
+ * KaamSaathi (कामसाथी) - Voice AI Core Engine v2.0
  * Zero-Key Autonomous Voice Redressal for Indian Contract Workers
+ * Comprehensive Multilingual Support: Hindi/Hinglish, English, Kannada, Tamil, Telugu
  */
 
-// Supported Languages Configuration
+// Supported Languages Configuration with Full Localized Scripts
 const LANGUAGES = {
   'hi-IN': {
     code: 'hi-IN',
@@ -50,7 +51,7 @@ const LANGUAGES = {
     sub: 'Kannada',
     greeting: 'ನಮಸ್ಕಾರ, ನಾನು ಕಾಮಸಾಥಿ. ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ನಿಮ್ಮದೇ ಮಾತಿನಲ್ಲಿ ಹೇಳಿ. ನಿಮ್ಮ ದೂರನ್ನು ನಿಮ್ಮ ಏಜೆನ್ಸಿಗೆ ಕಳುಹಿಸಲಾಗುವುದು.',
     listening: 'ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ... ಮಾತನಾಡಿ',
-    clarifyMonth: 'ಇದು ಯಾವ ತಿಂಗಳ ವೇತನದ ಸಮಸ್ಯೆ?',
+    clarifyMonth: 'ಇದು ಯಾವ ತಿಂಗಳ ವೇತನದ ಸಮಸ್ಯೆ? ಉದಾಹರಣೆಗೆ ಕಳೆದ ತಿಂಗಳು ಅಥವಾ ಅಕ್ಟೋಬರ್?',
     clarifyAmount: 'ಎಷ್ಟು ಹಣದ ಸಮಸ್ಯೆ? ಉದಾಹರಣೆಗೆ ಎಂಟುನೂರು ಅಥವಾ ಐದು ಸಾವಿರ.',
     clarifyAgency: 'ನಿಮಗೆ ವೇತನ ನೀಡುವ ಏಜೆನ್ಸಿ ಅಥವಾ ಕಂಪನಿಯ ಹೆಸರೇನು?',
     confirmPrompt: (amt, month, issue, agency) => `ನೀವು ಹೇಳಿದ್ದು: ${agency} ಸಂಸ್ಥೆಯು ${month} ತಿಂಗಳಲ್ಲಿ ${amt} ${issue} ಮಾಡಿದೆ. ಇದು ಸರಿಯೇ? 'ಹೌದು' ಅಥವಾ 'ಇಲ್ಲ' ಎಂದು ಹೇಳಿ.`,
@@ -69,8 +70,8 @@ const LANGUAGES = {
     sub: 'Tamil',
     greeting: 'வணக்கம், நான் காம்சாதீ. உங்கள் பிரச்சனையை உங்கள் சொந்த மொழியில் கூறுங்கள். உங்கள் புகார் உங்கள் நிறுவனத்திற்கு அனுப்பப்படும்.',
     listening: 'கேட்கிறேன்... பேசுங்கள்',
-    clarifyMonth: 'இது எந்த மாதத்திற்கான ஊதியம்?',
-    clarifyAmount: 'எவ்வளவு ரூபாய் பிடித்தம் அல்லது பாக்கி? சொல்லுங்கள்.',
+    clarifyMonth: 'இது எந்த மாதத்திற்கான ஊதியம்? கடந்த மாதமா அல்லது அக்டோபரா?',
+    clarifyAmount: 'எவ்வளவு ரூபாய் பிடித்தம் அல்லது பாக்கி? சொல்லுங்கள், உதாரணத்திற்கு எண்ணூறு அல்லது ஐந்தாயிரம்.',
     clarifyAgency: 'உங்களுக்கு சம்பளம் வழங்கும் ஏஜென்சி அல்லது நிறுவனம் எது?',
     confirmPrompt: (amt, month, issue, agency) => `நீங்கள் கூறியது: ${agency} நிறுவனம் ${month} மாதத்தில் ${amt} ${issue} செய்துள்ளது. இது சரியா? 'ஆம்' அல்லது 'இல்லை' என்று சொல்லுங்கள்.`,
     recorded: (id) => `உங்கள் புகார் பதிவாகிவிட்டது. உங்கள் குறிப்பு எண்: ${id}. இந்த ரசீது உங்களுக்கானது.`,
@@ -88,8 +89,8 @@ const LANGUAGES = {
     sub: 'Telugu',
     greeting: 'నమస్కారం, నేను కామ్‌సాథీ. మీ సమస్యను మీ స్వంత మాటల్లో చెప్పండి. మీ ఫిర్యాదు మీ ఏజెన్సీకి చేరుతుంది.',
     listening: 'వింటున్నాను... మాట్లాడండి',
-    clarifyMonth: 'ఇది ఏ నెలకు సంబంధించిన జీతం?',
-    clarifyAmount: 'ఎంత మొత్తం సమస్య? చెప్పండి.',
+    clarifyMonth: 'ఇది ఏ నెలకు సంబంధించిన జీతం? గత నెలా లేదా అక్టోబరా?',
+    clarifyAmount: 'ఎంత మొత్తం సమస్య? చెప్పండి, ఉదాహరణకు ఎనిమిది వందలు లేదా ఐదు వేలు.',
     clarifyAgency: 'మీకు జీతం ఇచ్చే కంపెనీ లేదా ఏజెన్సీ పేరు ఏమిటి?',
     confirmPrompt: (amt, month, issue, agency) => `మీరు చెప్పినది: ${agency} వారు ${month} నెలలో ${amt} ${issue} చేశారు. ఇది సరైనదేనా? 'అవును' లేదా 'కాదు' అని చెప్పండి.`,
     recorded: (id) => `మీ ఫిర్యాదు నమోదైంది. మీ రిఫరెన్స్ నంబర్: ${id}. ఈ రసీదు మీదే.`,
@@ -102,13 +103,60 @@ const LANGUAGES = {
   }
 };
 
+// Web Audio API Acoustic Chimes (Earcons for Low-Literacy Audio Affordance)
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playChime(type) {
+  try {
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    const now = audioCtx.currentTime;
+
+    if (type === 'listen') {
+      // Gentle ascending prompt chime (C5 -> G5)
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.18);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    } else if (type === 'success') {
+      // Pleasant affirmation chord (E5 -> A5)
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(659.25, now);
+      osc.frequency.setValueAtTime(880.00, now + 0.12);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+      osc.start(now);
+      osc.stop(now + 0.45);
+    } else if (type === 'alert') {
+      // Subtle warning tone
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(350, now);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    }
+  } catch (e) {
+    console.warn('Audio tone synthesis:', e);
+  }
+}
+
 // Application State
 const state = {
   currentLang: 'hi-IN',
   isListening: false,
   isSpeaking: false,
-  step: 'INITIAL', // INITIAL -> COLLECTING -> CONFIRMING -> RECORDED -> STATUS
-  missingField: null, // 'month' | 'amount' | 'agency'
+  step: 'INITIAL', // INITIAL -> COLLECTING -> CONFIRMING -> RECORDED
+  missingField: null, // 'month' | 'amount' | 'agency' | 'issue'
   lastAssistantLine: '',
   complaintDraft: {
     issue: '',
@@ -122,7 +170,8 @@ const state = {
   silenceTimer: null,
   stageSilenceTimer1: null,
   stageSilenceTimer2: null,
-  consecutiveFailures: 0
+  consecutiveFailures: 0,
+  visualizerAnimId: null
 };
 
 // DOM Elements
@@ -135,6 +184,8 @@ const quickActionsEl = document.getElementById('quickActions');
 const receiptSection = document.getElementById('receiptSection');
 const extractedCard = document.getElementById('extractedCard');
 const emergencyBox = document.getElementById('emergencyBox');
+const canvasWave = document.getElementById('audioWaveCanvas');
+const assistivePad = document.getElementById('assistivePad');
 
 // Initialize Web Speech API
 function initSpeech() {
@@ -153,13 +204,15 @@ function initSpeech() {
     state.isListening = true;
     micBtn.classList.add('active');
     micWrapper.classList.add('is-listening');
-    updateStatus('listening', 'सुन रहा हूँ / Listening...');
+    updateStatus('listening', LANGUAGES[state.currentLang].listening);
+    playChime('listen');
+    startWaveAnimation();
     resetSilenceTimers();
   };
 
   state.recognition.onresult = (event) => {
     // If worker speaks while assistant is talking, immediately cut off speech
-    if (window.speechSynthesis.speaking) {
+    if (window.speechSynthesis && window.speechSynthesis.speaking) {
       window.speechSynthesis.cancel();
       state.isSpeaking = false;
     }
@@ -190,6 +243,11 @@ function initSpeech() {
     console.warn('Speech recognition event:', event.error);
     if (event.error === 'not-allowed') {
       showNotice('Microphone permission denied. Toll-free helpline: 1800-889-KAAM (5226)');
+    } else if (event.error === 'no-speech') {
+      state.consecutiveFailures++;
+      if (state.consecutiveFailures >= 2) {
+        showAssistivePad();
+      }
     }
   };
 
@@ -198,14 +256,14 @@ function initSpeech() {
     if (state.isListening && state.step !== 'RECORDED') {
       try {
         state.recognition.start();
-      } catch (e) {
-        // already started or blocked
-      }
+      } catch (e) {}
+    } else {
+      stopWaveAnimation();
     }
   };
 }
 
-// Speak aloud using SpeechSynthesis
+// Speak aloud using SpeechSynthesis with Intelligent Regional Voice Fallback
 function speakAloud(text, callback) {
   if (!('speechSynthesis' in window)) {
     assistantTextEl.textContent = text;
@@ -213,7 +271,7 @@ function speakAloud(text, callback) {
     return;
   }
 
-  window.speechSynthesis.cancel(); // cancel any pending speech
+  window.speechSynthesis.cancel();
   state.isSpeaking = true;
   state.lastAssistantLine = text;
   assistantTextEl.textContent = text;
@@ -221,13 +279,22 @@ function speakAloud(text, callback) {
 
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = state.currentLang;
-  utterance.rate = 0.95; // slightly deliberate for maximum clarity
+  utterance.rate = 0.92; // Deliberate speed for factory workers
   utterance.pitch = 1.0;
+
+  // Find best matched regional voice
+  const voices = window.speechSynthesis.getVoices();
+  const langPrefix = state.currentLang.split('-')[0];
+  const bestVoice = voices.find(v => v.lang === state.currentLang) ||
+                    voices.find(v => v.lang.startsWith(langPrefix)) ||
+                    voices.find(v => v.lang.includes('hi') || v.lang.includes('IN'));
+  if (bestVoice) {
+    utterance.voice = bestVoice;
+  }
 
   utterance.onend = () => {
     state.isSpeaking = false;
-    updateStatus('listening', 'सुन रहा हूँ / Listening...');
-    // Reopen silence watch after assistant finishes speaking
+    updateStatus('listening', LANGUAGES[state.currentLang].listening);
     resetSilenceTimers();
     if (callback) callback();
   };
@@ -277,42 +344,51 @@ function resetSilenceTimers() {
   }, 30000);
 }
 
-// Process Worker Speech (Core Conversational NLP)
+// Process Worker Speech (Core Conversational NLP with 5-Language Parsing)
 function handleWorkerUtterance(rawText) {
   const text = rawText.toLowerCase();
-  console.log('[Worker Spoke]:', text);
+  console.log('[Worker Spoke in', state.currentLang, ']:', text);
 
-  // 1. Sensitive Emergency Word Filter
-  const emergencyKeywords = ['harassment', 'threat', 'accident', 'danger', 'maar', 'peet', 'chot', 'hinsa', 'police', 'dhamki'];
+  // 1. Sensitive Emergency Word Filter (Harassment, threat, danger across languages)
+  const emergencyKeywords = [
+    'harassment', 'threat', 'accident', 'danger', 'maar', 'peet', 'chot', 'hinsa', 'police', 'dhamki',
+    'ದೌರ್ಜನ್ಯ', 'ಅಪಘಾತ', 'ಬೆದರಿಕೆ', 'ಹಲ್ಲೆ', // Kannada
+    'துன்புறுத்தல்', 'விபத்து', 'மிரட்டல்', 'தாக்குதல்', // Tamil
+    'వేధింపు', 'ప్రమాదం', 'బెదిరింపు', 'దాడి' // Telugu
+  ];
   if (emergencyKeywords.some(w => text.includes(w))) {
     triggerEmergencyHandoff();
     return;
   }
 
-  // 2. Repeat Request
-  if (text.includes('dobara') || text.includes('repeat') || text.includes('phir se') || text.includes('malli cheppu') || text.includes('marubadiyum')) {
+  // 2. Repeat Request ("dobara bolo", "repeat", "malli cheppu", "marubadiyum")
+  if (text.includes('dobara') || text.includes('repeat') || text.includes('phir se') ||
+      text.includes('malli') || text.includes('marubadiyum') || text.includes('innomme') || text.includes('ಮತ್ತೆ')) {
     if (state.lastAssistantLine) {
       speakAloud(state.lastAssistantLine);
       return;
     }
   }
 
-  // 3. Human Handoff Request
-  if (text.includes('insaan') || text.includes('person') || text.includes('agent') || text.includes('officer') || text.includes('baat karao')) {
+  // 3. Human Handoff Request ("insaan", "person", "agent", "officer")
+  if (text.includes('insaan') || text.includes('person') || text.includes('agent') ||
+      text.includes('officer') || text.includes('baat karao') || text.includes('ಅಧಿಕಾರಿ') ||
+      text.includes('அதிகாரி') || text.includes('అధికారి')) {
     triggerHumanHandoff();
     return;
   }
 
-  // 4. Status Inquiry ("status batao")
-  if (text.includes('status') || text.includes('kya hua') || text.includes('stithi')) {
+  // 4. Status Inquiry ("status batao", "kya hua", "stithi")
+  if (text.includes('status') || text.includes('kya hua') || text.includes('stithi') ||
+      text.includes('ಸ್ಥಿತಿ') || text.includes('நிலை') || text.includes('స్థితి')) {
     checkGrievanceStatus();
     return;
   }
 
-  // 5. Handling Confirmation Step (Haan / Nahi)
+  // 5. Handling Confirmation Step (Haan / Nahi) across All 5 Languages
   if (state.step === 'CONFIRMING') {
-    const isYes = /haan|ha|yes|sahi|theek|sahi hai|ji haan|aam|haudu|avunu/.test(text);
-    const isNo = /nahi|no|na|galat|wrong|illa|kaadu/.test(text);
+    const isYes = /haan|ha|yes|sahi|theek|sahi hai|ji haan|aam|haudu|avunu|ಸರಿ|ಹೌದು|ஆம்|சரி|ఆమోదం|అవును|సరే|నిజం/.test(text);
+    const isNo = /nahi|no|na|galat|wrong|illa|kaadu|illai|ತಪ್ಪು|ಇಲ್ಲ|இல்லை|தவறு|కాదు|తప్పు/.test(text);
 
     if (isYes) {
       state.consecutiveFailures = 0;
@@ -325,7 +401,7 @@ function handleWorkerUtterance(rawText) {
     } else {
       state.consecutiveFailures++;
       if (state.consecutiveFailures >= 2) {
-        showManualCorrectionPad();
+        showAssistivePad();
       } else {
         const cfg = LANGUAGES[state.currentLang];
         speakAloud(cfg.confirmPrompt(state.complaintDraft.amount, state.complaintDraft.month, state.complaintDraft.issue, state.complaintDraft.agency));
@@ -334,35 +410,44 @@ function handleWorkerUtterance(rawText) {
     }
   }
 
-  // 6. Entity Extraction Flow
+  // 6. Comprehensive Entity Extraction Flow
   extractEntitiesFromUtterance(text, rawText);
 
-  // Check what remains missing
+  // Check what remains missing and ask one by one
   promptForNextMissingField();
 }
 
-// Smart Extraction of Issue, Amount, Month, Agency
+// Deep Multilingual Extraction (Hindi, English, Kannada, Tamil, Telugu)
 function extractEntitiesFromUtterance(text, rawText) {
   state.complaintDraft.details = (state.complaintDraft.details ? state.complaintDraft.details + ' ' : '') + rawText;
 
   // Issue Detection
   if (!state.complaintDraft.issue || state.missingField === 'issue') {
-    if (/kat|deduction|deduct|paisa kat|cut|kam aaya/.test(text)) {
+    // 1. Unexplained Deduction
+    if (/kat|deduction|deduct|paisa kat|cut|kam aaya|ಕಡಿತ|ಹಿಡಿತ|ಹಿಡಿದಿದ್ದಾರೆ|kadita|hidita|பிடித்தம்|குறைவு|piditham|kuraithu|కోత|తగ్గించారు|కట్|kota|taggindi/.test(text)) {
       state.complaintDraft.issue = 'Unexplained Deduction';
-    } else if (/late|nahi aaya|delay|deri|pending|salary ruki/.test(text)) {
+    }
+    // 2. Late Salary
+    else if (/late|nahi aaya|delay|deri|pending|salary ruki|ಬಂದಿಲ್ಲ|ತಡ|ವೇತನ ತಡ|bandilla|tada|varavillai|thamatham|வரவில்லை|தாமதம்|raledu|alasyam|రాలేదు|ఆలస్యం|జీతం రాలేదు/.test(text)) {
       state.complaintDraft.issue = 'Late Salary';
-    } else if (/attendance|punch|biometric|hajri|absent/.test(text)) {
+    }
+    // 3. Attendance Dispute
+    else if (/attendance|punch|biometric|hajri|absent|ಹಾಜರಾತಿ|hajarati|வருகை|varugai|హాజరు|hajaru/.test(text)) {
       state.complaintDraft.issue = 'Attendance Dispute';
-    } else if (/overtime|extra time|ot|night shift/.test(text)) {
+    }
+    // 4. Overtime Missing
+    else if (/overtime|extra time|ot|night shift|ಹೆಚ್ಚುವರಿ|ಓವರ್‌ಟೈಮ್|நேர ஊதியம்|ஓவர்டைம்|అదనపు సమయం|ఓవర్‌టైమ్/.test(text)) {
       state.complaintDraft.issue = 'Overtime Payment Missing';
-    } else if (/shift|badal|transfer/.test(text)) {
+    }
+    // 5. Shift Alteration
+    else if (/shift|badal|transfer|ವರ್ಗಾವಣೆ|ಶಿಫ್ಟ್|பணி மாற்றம்|ஷிப்ட்|షిఫ్ట్ మార్పు/.test(text)) {
       state.complaintDraft.issue = 'Shift Alteration';
     } else {
       if (!state.complaintDraft.issue) state.complaintDraft.issue = 'Wage & Deduction Dispute';
     }
   }
 
-  // Amount Extraction (Handles digits, Hindi words: aath sau, hazaar, paanch sau, etc.)
+  // Amount Extraction (Supports numeric digits and spoken numbers in all 5 languages)
   const extractedAmt = parseSpokenAmount(text);
   if (extractedAmt) {
     state.complaintDraft.amount = extractedAmt;
@@ -383,35 +468,39 @@ function extractEntitiesFromUtterance(text, rawText) {
   updateExtractedCardUI();
 }
 
-// Convert Hindi/English spoken numbers to formatted currency
+// Convert Spoken Words in 5 Indian Languages to Currency
 function parseSpokenAmount(text) {
-  // Direct digits like 800, 1500, 5000, ₹800
-  const digitMatch = text.match(/(?:rs\.?|inr|₹|\b)?\s*(\d{2,6})\s*(?:rupaye|rupees|rs)?/i);
+  // Direct digits e.g. 800, 1500, ₹800
+  const digitMatch = text.match(/(?:rs\.?|inr|₹|\b)?\s*(\d{2,6})\s*(?:rupaye|rupees|rs|ರೂಪಾಯಿ|ரூபாய்|రూపాయలు)?/i);
   if (digitMatch && digitMatch[1]) {
     return `₹${digitMatch[1]}`;
   }
 
-  // Spoken number word dictionary
-  let total = 0;
-  let hasNumber = false;
+  // 1. Kannada Spoken Number Words
+  if (text.includes('ಎಂಟುನೂರು') || text.includes('entu nooru') || text.includes('800')) return '₹800';
+  if (text.includes('ಐನೂರು') || text.includes('ai nooru') || text.includes('500')) return '₹500';
+  if (text.includes('ಸಾವಿರ') || text.includes('savira') || text.includes('ಒಂದು ಸಾವಿರ')) return '₹1,000';
+  if (text.includes('ಎರಡು ಸಾವಿರ') || text.includes('eradu savira')) return '₹2,000';
+  if (text.includes('ಐದು ಸಾವಿರ') || text.includes('aidu savira')) return '₹5,000';
+  if (text.includes('ಹತ್ತು ಸಾವಿರ') || text.includes('hattu savira')) return '₹10,000';
 
-  const numWords = {
-    'sau': 100, 'hundred': 100,
-    'hazaar': 1000, 'hazar': 1000, 'thousand': 1000,
-    'ek': 1, 'one': 1,
-    'do': 2, 'two': 2,
-    'teen': 3, 'three': 3,
-    'chaar': 4, 'four': 4,
-    'paanch': 5, 'five': 5,
-    'chhe': 6, 'six': 6,
-    'saat': 7, 'seven': 7,
-    'aath': 8, 'eight': 8,
-    'nau': 9, 'nine': 9,
-    'das': 10, 'ten': 10,
-    'pandrah': 15, 'fifteen': 15,
-    'bees': 20, 'twenty': 20
-  };
+  // 2. Tamil Spoken Number Words
+  if (text.includes('எண்ணூறு') || text.includes('எட்டுநூறு') || text.includes('ettu nooru')) return '₹800';
+  if (text.includes('ஐந்நூறு') || text.includes('ainooru') || text.includes('ai nooru')) return '₹500';
+  if (text.includes('ஆயிரம்') || text.includes('ayiram') || text.includes('oru aayiram')) return '₹1,000';
+  if (text.includes('இரண்டாயிரம்') || text.includes('irandayiram')) return '₹2,000';
+  if (text.includes('ஐந்தாயிரம்') || text.includes('ainthayiram')) return '₹5,000';
+  if (text.includes('பத்தாயிரம்') || text.includes('patthayiram')) return '₹10,000';
 
+  // 3. Telugu Spoken Number Words
+  if (text.includes('ఎనిమిది వందలు') || text.includes('enimidi vandalu')) return '₹800';
+  if (text.includes('ఐదు వందలు') || text.includes('aidu vandalu')) return '₹500';
+  if (text.includes('వెయ్యి') || text.includes('వేయి') || text.includes('veyi')) return '₹1,000';
+  if (text.includes('రెండు వేలు') || text.includes('rendu velu')) return '₹2,000';
+  if (text.includes('ఐదు వేలు') || text.includes('aidu velu')) return '₹5,000';
+  if (text.includes('పది వేలు') || text.includes('padi velu')) return '₹10,000';
+
+  // 4. Hindi & English Spoken Number Words
   if (text.includes('aath sau') || text.includes('eight hundred')) return '₹800';
   if (text.includes('paanch sau') || text.includes('five hundred')) return '₹500';
   if (text.includes('hazaar') || text.includes('thousand')) {
@@ -426,48 +515,71 @@ function parseSpokenAmount(text) {
   return null;
 }
 
-// Parse Month
+// Parse Spoken Month across 5 Languages
 function parseSpokenMonth(text) {
-  if (text.includes('pichle mahine') || text.includes('pichla mahina') || text.includes('last month') || text.includes('hoda tingalu')) {
+  // Relative Terms (Last month, this month)
+  if (text.includes('pichle mahine') || text.includes('pichla mahina') || text.includes('last month') ||
+      text.includes('ಕಳೆದ ತಿಂಗಳು') || text.includes('kaleda tingalu') ||
+      text.includes('கடந்த மாதம்') || text.includes('kadantha matham') ||
+      text.includes('గత నెల') || text.includes('gatha nela')) {
     return 'October (Last Month)';
   }
-  if (text.includes('is mahine') || text.includes('this month') || text.includes('ee tingalu')) {
+  if (text.includes('is mahine') || text.includes('this month') ||
+      text.includes('ಈ ತಿಂಗಳು') || text.includes('ee tingalu') ||
+      text.includes('இந்த மாதம்') || text.includes('intha matham') ||
+      text.includes('ఈ నెల') || text.includes('ee nela')) {
     return 'November (Current Cycle)';
   }
 
-  const months = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  // Specific Calendar Months in English, Hindi, and Regional Scripts
+  const months = [
+    { name: 'January', terms: ['january', 'जनवरी', 'ಜನವರಿ', 'ஜனவரி', 'జనవరి'] },
+    { name: 'February', terms: ['february', 'फरवरी', 'ಫೆಬ್ರವರಿ', 'பிப்ரவரி', 'ఫిబ్రవరి'] },
+    { name: 'March', terms: ['march', 'मार्च', 'ಮಾರ್ಚ್', 'மார்ச்', 'మార్చి'] },
+    { name: 'April', terms: ['april', 'अप्रैल', 'ಏಪ್ರಿಲ್', 'ஏப்ரல்', 'ఏప్రిల్'] },
+    { name: 'May', terms: ['may', 'मई', 'ಮೇ', 'மே', 'మే'] },
+    { name: 'June', terms: ['june', 'जून', 'ಜೂನ್', 'ஜூன்', 'జూన్'] },
+    { name: 'July', terms: ['july', 'जुलाई', 'ಜುಲೈ', 'ஜூலை', 'జూలై'] },
+    { name: 'August', terms: ['august', 'अगस्त', 'ಆಗಸ್ಟ್', 'ஆகஸ்ட்', 'ఆగస్టు'] },
+    { name: 'September', terms: ['september', 'सितंबर', 'ಸೆಪ್ಟೆಂಬರ್', 'செப்டம்பர்', 'సెప్టెంబర్'] },
+    { name: 'October', terms: ['october', 'अक्टूबर', 'ಅಕ್ಟೋಬರ್', 'அக்டோபர்', 'అక్టోబర్'] },
+    { name: 'November', terms: ['november', 'नवंबर', 'ನವೆಂಬರ್', 'நவம்பர்', 'నవంబర్'] },
+    { name: 'December', terms: ['december', 'दिसंबर', 'ಡಿಸೆಂಬರ್', 'டிசம்பர்', 'డిసెంబర్'] }
+  ];
+
   for (let m of months) {
-    if (text.includes(m)) {
-      return m.charAt(0).toUpperCase() + m.slice(1);
+    if (m.terms.some(t => text.includes(t))) {
+      return m.name;
     }
   }
   return null;
 }
 
-// Parse Agency Name
+// Parse Staffing Agency / Contractor Name
 function parseAgencyName(text, rawText) {
   const commonAgencies = [
-    'sharma staffing', 'sharma', 'quickhire', 'apex facility',
-    'flipkart', 'amazon', 'zomato', 'swiggy', 'delhivery', 'contractor', 'agency'
+    'sharma staffing', 'sharma', 'quickhire', 'apex facility', 'teamlease', 'quess',
+    'flipkart', 'amazon', 'zomato', 'swiggy', 'delhivery', 'contractor', 'agency',
+    'ಶರ್ಮಾ', 'ಕ್ವಿಕ್‌ಹೈರ್', 'ஏஜென்சி', 'ఏజెన్సీ'
   ];
 
   for (let a of commonAgencies) {
     if (text.includes(a)) {
-      if (a === 'sharma') return 'Sharma Staffing Services';
-      if (a === 'quickhire') return 'QuickHire Manpower';
+      if (a === 'sharma' || a === 'ಶರ್ಮಾ') return 'Sharma Staffing Services';
+      if (a === 'quickhire' || a === 'ಕ್ವಿಕ್‌ಹೈರ್') return 'QuickHire Manpower';
       if (a === 'apex facility') return 'Apex Facility Logistics';
+      if (a === 'teamlease') return 'TeamLease Services';
       return a.charAt(0).toUpperCase() + a.slice(1);
     }
   }
 
-  // Look for "agency pays" or "company"
-  if (text.includes('agency') || text.includes('company')) {
-    return 'Local Staffing Agency';
+  if (text.includes('agency') || text.includes('company') || text.includes('ಕಂಪನಿ') || text.includes('நிறுவனம்') || text.includes('కంపెనీ')) {
+    return 'Contract Staffing Agency';
   }
   return null;
 }
 
-// Prompt for next missing item or move to verification readback
+// Prompt for next missing field or move to verification readback
 function promptForNextMissingField() {
   const cfg = LANGUAGES[state.currentLang];
 
@@ -505,14 +617,14 @@ function promptForNextMissingField() {
   });
 }
 
-// Show Haan / Nahi interactive action pills
+// Haan / Nahi interactive action pills
 function renderConfirmationActions() {
   quickActionsEl.innerHTML = `
     <button class="voice-chip-btn confirm-yes" onclick="confirmComplaintByBtn(true)">
-      <span>✓ हाँ / Yes</span>
+      <span>✓ हाँ / Yes / ಹೌದು / ஆம் / అవును</span>
     </button>
     <button class="voice-chip-btn confirm-no" onclick="confirmComplaintByBtn(false)">
-      <span>✗ नहीं / No</span>
+      <span>✗ नहीं / No / ಇಲ್ಲ / இல்லை / కాదు</span>
     </button>
     <button class="voice-chip-btn" onclick="speakAloud(state.lastAssistantLine)">
       <span>🔊 दोबारा बोलो / Repeat</span>
@@ -520,7 +632,6 @@ function renderConfirmationActions() {
   `;
 }
 
-// Confirm or Reject via Button
 function confirmComplaintByBtn(isConfirmed) {
   if (isConfirmed) {
     finalizeComplaint();
@@ -554,6 +665,7 @@ function reaskField(fieldName) {
 async function finalizeComplaint() {
   state.step = 'RECORDED';
   updateStatus('success', 'शिकायत दर्ज / Complaint Registered');
+  playChime('success');
 
   try {
     const response = await fetch('/api/complaints', {
@@ -573,7 +685,6 @@ async function finalizeComplaint() {
     const complaint = resData.data;
     state.latestReferenceId = complaint.id;
 
-    // Show Receipt Section
     showReceiptUI(complaint);
 
     // Speak Confirmation with digit by digit readout
@@ -582,7 +693,7 @@ async function finalizeComplaint() {
     const spokenMessage = `${cfg.recorded(digitReadout)}`;
 
     speakAloud(spokenMessage);
-    loadEmployerComplaints(); // update table
+    loadEmployerComplaints();
   } catch (err) {
     console.error('Save error:', err);
   }
@@ -629,6 +740,7 @@ async function checkGrievanceStatus(refId) {
 // Emergency Handoff
 function triggerEmergencyHandoff() {
   stopListening();
+  playChime('alert');
   emergencyBox.style.display = 'block';
   emergencyBox.scrollIntoView({ behavior: 'smooth' });
   const cfg = LANGUAGES[state.currentLang];
@@ -661,7 +773,9 @@ function startListening() {
     state.isListening = true;
     micBtn.classList.add('active');
     micWrapper.classList.add('is-listening');
-    updateStatus('listening', 'सुन रहा हूँ / Listening...');
+    updateStatus('listening', LANGUAGES[state.currentLang].listening);
+    playChime('listen');
+    startWaveAnimation();
     resetSilenceTimers();
   } catch (err) {
     console.warn(err);
@@ -673,6 +787,7 @@ function stopListening() {
   micBtn.classList.remove('active');
   micWrapper.classList.remove('is-listening');
   updateStatus('idle', 'रुका हुआ / Paused');
+  stopWaveAnimation();
   clearTimeout(state.silenceTimer);
   clearTimeout(state.stageSilenceTimer1);
   clearTimeout(state.stageSilenceTimer2);
@@ -695,7 +810,6 @@ function selectLanguage(langCode) {
     state.recognition.lang = langCode;
   }
 
-  // Speak initial greeting
   speakAloud(cfg.greeting, () => {
     startListening();
   });
@@ -738,6 +852,90 @@ function updateStatus(type, label) {
 
 function showNotice(msg) {
   alert(msg);
+}
+
+// Live Audio Wave Canvas Visualizer
+function startWaveAnimation() {
+  if (!canvasWave) return;
+  const ctx = canvasWave.getContext('2d');
+  let phase = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, canvasWave.width, canvasWave.height);
+    ctx.fillStyle = '#0f3d75';
+
+    const bars = 18;
+    const barWidth = 6;
+    const spacing = 8;
+    const startX = (canvasWave.width - (bars * (barWidth + spacing))) / 2;
+
+    for (let i = 0; i < bars; i++) {
+      const height = 8 + Math.sin(phase + i * 0.4) * 16 + Math.random() * 8;
+      const x = startX + i * (barWidth + spacing);
+      const y = (canvasWave.height - height) / 2;
+      ctx.fillRect(x, y, barWidth, height);
+    }
+
+    phase += 0.15;
+    state.visualizerAnimId = requestAnimationFrame(draw);
+  }
+
+  if (!state.visualizerAnimId) {
+    draw();
+  }
+}
+
+function stopWaveAnimation() {
+  if (state.visualizerAnimId) {
+    cancelAnimationFrame(state.visualizerAnimId);
+    state.visualizerAnimId = null;
+    if (canvasWave) {
+      const ctx = canvasWave.getContext('2d');
+      ctx.clearRect(0, 0, canvasWave.width, canvasWave.height);
+    }
+  }
+}
+
+// Assistive Tap Pad (No Keyboard - Accessibility Principle for Heavy Accents)
+function showAssistivePad() {
+  if (assistivePad) {
+    assistivePad.style.display = 'block';
+    assistivePad.scrollIntoView({ behavior: 'smooth' });
+    speakAloud('अगर आवाज़ साफ नहीं आ रही है, तो आप नीचे दिए गए बड़े बटनों से भी चुन सकते हैं।');
+  }
+}
+
+function selectAssistiveIssue(issueName) {
+  state.complaintDraft.issue = issueName;
+  updateExtractedCardUI();
+  playChime('listen');
+  promptForNextMissingField();
+}
+
+function selectAssistiveMonth(monthName) {
+  state.complaintDraft.month = monthName;
+  updateExtractedCardUI();
+  playChime('listen');
+  promptForNextMissingField();
+}
+
+function appendAssistiveDigit(digit) {
+  let curr = state.complaintDraft.amount ? state.complaintDraft.amount.replace(/[^0-9]/g, '') : '';
+  curr += digit;
+  state.complaintDraft.amount = `₹${curr}`;
+  updateExtractedCardUI();
+}
+
+function clearAssistiveAmount() {
+  state.complaintDraft.amount = '';
+  updateExtractedCardUI();
+}
+
+function confirmAssistiveAmount() {
+  if (state.complaintDraft.amount) {
+    playChime('listen');
+    promptForNextMissingField();
+  }
 }
 
 // Tab Switching
@@ -841,7 +1039,6 @@ window.addEventListener('DOMContentLoaded', () => {
   checkBackendHealth();
   loadEmployerComplaints();
 
-  // Initial greeting prompt
   setTimeout(() => {
     const cfg = LANGUAGES[state.currentLang];
     assistantTextEl.textContent = cfg.greeting;
