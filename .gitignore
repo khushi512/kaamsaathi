@@ -4,3 +4,7 @@ node_modules/
 *.log
 dist/
 build/
+DEMO_SCRIPT.md
+DOCUMENTATION.md
+KaamSaathi_Pitch_Deck.pdf
+generate_deck.py

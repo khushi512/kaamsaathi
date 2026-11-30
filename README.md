@@ -6,8 +6,6 @@
 [![Languages](https://img.shields.io/badge/Languages-Hindi%20%7C%20Hinglish%20%7C%20English%20%7C%20Kannada%20%7C%20Tamil%20%7C%20Telugu-orange.svg)](https://github.com)
 [![Docker](https://img.shields.io/badge/Docker-Ready%20out--of--the--box-2496ed.svg)](https://github.com)
 
-> **Built for the Wispr Voice AI Hackathon (Round 2)**  
-> *Theme: Livelihoods and small business / Everyday access for all*
 
 ---
 
@@ -40,7 +38,7 @@ The application is engineered to boot immediately with **`docker compose up`** w
 ### Method 1: Using Docker Compose (Recommended)
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/kaamsaathi.git
+git clone https://github.com/khushi512/kaamsaathi.git
 cd kaamsaathi
 
 # Start with zero configuration
@@ -110,15 +108,3 @@ flowchart TD
 - **Spoken Status Audits**: Workers can check their status at any time by saying *"status batao"*.
 
 ---
-
-## 📱 Submissions & Deliverables
-
-- **GitHub Repository**: Public, zero-key verified.
-- **Pitch Deck PDF**: Detailed problem, addressable market, unit economics, tech dependencies & GTM in [`KaamSaathi_Pitch_Deck.pdf`](./KaamSaathi_Pitch_Deck.pdf).
-- **YouTube Demo**: [Watch 3-minute Live Demo Video](https://youtube.com) *(Demo link)*
-- **Live Interactive Deployment**: [KaamSaathi Live Demo](https://kaamsaathi.vercel.app) *(Optional bonus link)*
-
----
-
-## 📄 License
-MIT License. Built for the Wispr Voice AI Hackathon.
