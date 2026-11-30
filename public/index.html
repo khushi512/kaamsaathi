@@ -18,7 +18,7 @@
       </div>
     </div>
     <div class="header-badges">
-      <span class="badge badge-zero-key" id="healthStatusText">Zero-Key Mode</span>
+      <span class="badge badge-live">● Live Grievance Line</span>
       <span class="badge badge-lang" id="currentLangBadge">हिन्दी</span>
     </div>
   </header>
@@ -159,7 +159,7 @@
             <button class="assistive-btn" onclick="selectAssistiveIssue('Unexplained Deduction')">📉 गलत कटौती<br><small>Wrong Deduction</small></button>
             <button class="assistive-btn" onclick="selectAssistiveIssue('Late Salary')">⏳ सैलरी लेट<br><small>Late Salary</small></button>
             <button class="assistive-btn" onclick="selectAssistiveIssue('Attendance Dispute')">📋 हाजिरी विवाद<br><small>Attendance Issue</small></button>
-            <button class="assistive-btn" onclick="selectAssistiveIssue('Overtime Payment Missing')">⏱️ ओवरटाइम बकाया<br><small>Overtime Missing</small></button>
+            <button class="assistive-btn" onclick="selectAssistiveIssue('Overtime Payment Missing')">⏱️ overtime बकाया<br><small>Overtime Missing</small></button>
             <button class="assistive-btn" onclick="selectAssistiveIssue('Shift Alteration')">🔄 शिफ्ट बदलाव<br><small>Shift Dispute</small></button>
           </div>
         </div>
@@ -267,28 +267,54 @@
     <!-- ==================== TAB 2: EMPLOYER & AGENCY QUEUE ==================== -->
     <section id="employerTab" class="tab-panel">
       
+      <!-- Queue Header & Actions -->
       <div class="employer-toolbar">
         <div>
-          <h2 style="font-size:24px;font-weight:800;color:var(--primary-dark)">Principal Employer & Agency Grievance Queue</h2>
-          <p style="font-size:15px;color:var(--text-muted)">Statutory 30-day dispute resolution monitoring for principal employers.</p>
+          <h2 style="font-size:26px;font-weight:800;color:var(--primary-dark)">Principal Employer & Agency Grievance Queue</h2>
+          <p style="font-size:16px;color:var(--text-muted);margin-top:4px;">
+            Statutory 30-day dispute resolution monitoring for principal employers & staffing agencies under Contract Labour Act.
+          </p>
         </div>
-        <button class="advance-btn" onclick="advanceDemoDays()">
-          <span>⏩ Advance 31 Days (Demo SLA Breach)</span>
-        </button>
+        <div class="employer-actions-group">
+          <button class="advance-btn" onclick="advanceDemoDays()">
+            <span>⏩ Advance 31 Days (Demo SLA Breach)</span>
+          </button>
+        </div>
       </div>
 
-      <div class="table-responsive">
+      <!-- Quick Metrics Summary Bar -->
+      <div class="queue-metrics-bar">
+        <div class="metric-card">
+          <div class="metric-label">Total Grievances</div>
+          <div class="metric-val" id="metricTotal">3</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Within SLA (&lt; 30 Days)</div>
+          <div class="metric-val green" id="metricActive">2</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Overdue / SLA Breach</div>
+          <div class="metric-val red" id="metricOverdue">1</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Compliance Rate</div>
+          <div class="metric-val blue">87.5%</div>
+        </div>
+      </div>
+
+      <!-- Full-Width Responsive Table -->
+      <div class="table-responsive-container">
         <table class="complaint-table">
           <thead>
             <tr>
-              <th>Reference ID</th>
-              <th>Worker</th>
-              <th>Issue & Details</th>
-              <th>Amount</th>
-              <th>Staffing Agency</th>
-              <th>Days Left</th>
-              <th>Status</th>
-              <th>Action</th>
+              <th style="width: 140px;">Reference ID</th>
+              <th style="width: 210px;">Contract Worker</th>
+              <th style="min-width: 320px;">Grievance & Spoken Details</th>
+              <th style="width: 120px;">Amount</th>
+              <th style="width: 190px;">Staffing Agency</th>
+              <th style="width: 130px;">Days Left</th>
+              <th style="width: 160px;">Status</th>
+              <th style="width: 100px; text-align: center;">Action</th>
             </tr>
           </thead>
           <tbody id="complaintsTableBody">
@@ -299,44 +325,69 @@
 
     </section>
 
-    <!-- ==================== TAB 3: WHATSAPP MODE SIMULATION ==================== -->
+    <!-- ==================== TAB 3: INTERACTIVE WHATSAPP MODE ==================== -->
     <section id="whatsappTab" class="tab-panel">
       
-      <div style="text-align:center;margin-bottom:16px;">
-        <h2 style="font-size:24px;font-weight:800;color:var(--primary-dark)">WhatsApp Voice Bot Experience</h2>
-        <p style="font-size:16px;color:var(--text-muted)">Workers can simply send voice notes to the verified KaamSaathi WhatsApp Number.</p>
+      <div style="text-align:center;margin-bottom:18px;">
+        <h2 style="font-size:24px;font-weight:800;color:var(--primary-dark)">Interactive WhatsApp Voice Line</h2>
+        <p style="font-size:16px;color:var(--text-muted)">
+          Workers send native audio voice notes directly via WhatsApp. Try recording a voice note below or tap a quick simulation.
+        </p>
       </div>
 
+      <!-- Live Interactive WhatsApp Simulator Frame -->
       <div class="phone-mockup-container">
         <div class="phone-mockup">
+          
+          <!-- Header -->
           <div class="phone-header">
             <div class="phone-avatar">KS</div>
-            <div>
-              <div style="font-weight:800;font-size:16px;">KaamSaathi Verified Bot ✓</div>
-              <div style="font-size:12px;opacity:0.85;">online · official grievance line</div>
-            </div>
-          </div>
-          <div class="phone-chat-body">
-            <div class="wa-bubble wa-bot">
-              नमस्ते! मैं कामसाथी हूँ। आप अपनी भाषा में वॉइस नोट (Voice Note) भेजकर सैलरी या कटौतियों की शिकायत दर्ज करा सकते हैं।
-            </div>
-            <div class="wa-bubble wa-user">
-              <div class="wa-audio-bar">
-                <span>▶️</span>
-                <span>━━━━━●━━</span>
-                <span style="font-size:12px;">0:14</span>
+            <div style="flex:1;">
+              <div style="font-weight:800;font-size:16px;display:flex;align-items:center;gap:4px;">
+                <span>KaamSaathi Verified</span>
+                <span style="color:#25d366;font-size:14px;">✓</span>
               </div>
-              <small style="color:#555">"Pichle mahine aath sau rupaye salary me se kat gaye..."</small>
+              <div style="font-size:12px;opacity:0.9;" id="waStatusText">online · official grievance line</div>
             </div>
-            <div class="wa-bubble wa-bot">
-              <div style="font-weight:700;color:#075e54">कामसाथी रसीद (KaamSaathi Receipt)</div>
-              <div>संदर्भ संख्या: <strong>KS-2026-0001</strong></div>
-              <div>समस्या: ₹800 unexplained deduction</div>
-              <div>एजेंसी: Sharma Staffing Services</div>
-              <div>समयसीमा: 30 दिन</div>
-              <div style="margin-top:6px;font-size:12px;color:#047857;">✓ आपकी एजेंसी और प्रिंसिपल एम्प्लॉयर को सूचना भेज दी गई है।</div>
+            <div style="display:flex;gap:14px;font-size:18px;">
+              <span style="cursor:pointer;" title="Voice Call" onclick="alert('Initiating WhatsApp Voice Call to KaamSaathi Helpline...')">📞</span>
+              <span style="cursor:pointer;" title="Help">⋮</span>
             </div>
           </div>
+
+          <!-- Chat Body -->
+          <div class="phone-chat-body" id="waChatBody">
+            <div class="wa-bubble wa-bot">
+              नमस्ते! मैं <strong>कामसाथी</strong> हूँ।<br>
+              अगर आपकी सैलरी लेट है या बिना बताए पैसा कटा है, तो नीचे माइक बटन दबाकर <strong>वॉइस नोट</strong> भेजें।
+              <div style="font-size:11px;color:#64748b;text-align:right;margin-top:4px;">09:41 AM</div>
+            </div>
+          </div>
+
+          <!-- Quick Spoken Voice Note Presets -->
+          <div class="wa-quick-chips">
+            <button class="wa-chip" onclick="simulateWAVoice('Hindi')">
+              <span>🎙️ "800 रुपये कट गए" (Hindi)</span>
+            </button>
+            <button class="wa-chip" onclick="simulateWAVoice('English')">
+              <span>🎙️ "Salary delayed 18 days" (English)</span>
+            </button>
+            <button class="wa-chip" onclick="simulateWAVoice('Tamil')">
+              <span>🎙️ "1200 roobai piditham" (Tamil)</span>
+            </button>
+          </div>
+
+          <!-- Interactive Bottom Input Bar -->
+          <div class="wa-input-bar">
+            <input type="text" id="waTextInput" placeholder="Type or tap mic to speak..." onkeypress="handleWAInputKey(event)">
+            <button class="wa-action-btn wa-mic-btn" id="waMicBtn" onclick="toggleWAMic()" title="Hold/Tap to Speak Voice Note">
+              🎙️
+            </button>
+            <button class="wa-action-btn wa-send-btn" onclick="sendWATextMessage()" title="Send">
+              ➤
+            </button>
+          </div>
+
         </div>
       </div>
 

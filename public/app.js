@@ -962,20 +962,31 @@ async function loadEmployerComplaints() {
     const json = await res.json();
     const list = json.data;
 
+    // Update queue metric cards
+    const total = list.length;
+    const overdue = list.filter(c => c.isOverdue || (c.status && c.status.toLowerCase().includes('follow-up'))).length;
+    const active = total - overdue;
+    const totalEl = document.getElementById('metricTotal');
+    const activeEl = document.getElementById('metricActive');
+    const overdueEl = document.getElementById('metricOverdue');
+    if (totalEl) totalEl.textContent = total;
+    if (activeEl) activeEl.textContent = active;
+    if (overdueEl) overdueEl.textContent = overdue;
+
     tableBody.innerHTML = list.map(c => `
       <tr class="${c.isOverdue ? 'overdue' : ''}">
-        <td><strong>${c.id}</strong></td>
-        <td>${c.workerName}<br><small style="color:#64748b">${c.language}</small></td>
-        <td><strong>${c.issue}</strong><br><small>${c.details}</small></td>
-        <td style="color:#0f3d75;font-weight:800">${c.amount}</td>
-        <td>${c.agency}</td>
-        <td><strong>${c.daysLeft} दिन</strong> ${c.isOverdue ? '<span style="color:#dc2626;font-weight:800">(Overdue)</span>' : ''}</td>
+        <td><strong style="color:var(--primary);">${c.id}</strong></td>
+        <td><strong>${c.workerName}</strong><br><small style="color:#64748b">${c.language}</small></td>
+        <td><strong>${c.issue}</strong><br><span style="color:#334155;font-size:15px;">${c.details}</span></td>
+        <td style="color:#0f3d75;font-weight:900;font-size:18px;">${c.amount}</td>
+        <td><strong style="color:#1e293b;">${c.agency}</strong></td>
+        <td><strong>${c.daysLeft} दिन</strong> ${c.isOverdue ? '<br><span style="color:#dc2626;font-weight:800;font-size:13px;">⚠️ OVERDUE</span>' : ''}</td>
         <td>
           <span class="status-tag ${c.isOverdue ? 'overdue' : (c.status.toLowerCase().includes('seen') ? 'seen' : (c.status.toLowerCase().includes('responded') ? 'responded' : 'filed'))}">
             ${c.status}
           </span>
         </td>
-        <td>
+        <td style="text-align:center;">
           <button class="action-sm-btn" onclick="openComplaintRow('${c.id}')">View</button>
         </td>
       </tr>
@@ -1022,20 +1033,257 @@ async function advanceDemoDays() {
   }
 }
 
-// Check Backend Health & Key Status
+// Check Backend Health
 async function checkBackendHealth() {
   try {
     const res = await fetch('/api/health');
     const data = await res.json();
-    document.getElementById('healthStatusText').textContent = `Zero-Key Mode: ${data.apiKeys.sarvamAi}`;
+    console.log('[KaamSaathi Server Health]:', data);
   } catch (e) {
     console.warn('Backend check:', e);
   }
 }
 
+// ==================== INTERACTIVE WHATSAPP MODE LOGIC ====================
+let waRecognition = null;
+let isWAMicActive = false;
+
+function initWARecognition() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) return;
+
+  waRecognition = new SpeechRecognition();
+  waRecognition.continuous = false;
+  waRecognition.interimResults = false;
+  waRecognition.lang = state.currentLang;
+
+  waRecognition.onstart = () => {
+    isWAMicActive = true;
+    document.getElementById('waMicBtn').classList.add('recording');
+    document.getElementById('waStatusText').textContent = 'listening to voice note... 🎙️';
+    playChime('listen');
+  };
+
+  waRecognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    if (transcript.trim().length > 0) {
+      processWAVoiceNote(transcript.trim(), state.currentLang);
+    }
+  };
+
+  waRecognition.onend = () => {
+    isWAMicActive = false;
+    document.getElementById('waMicBtn').classList.remove('recording');
+    document.getElementById('waStatusText').textContent = 'online · official grievance line';
+  };
+}
+
+function toggleWAMic() {
+  if (!waRecognition) {
+    initWARecognition();
+  }
+  if (!waRecognition) {
+    alert('Speech recognition not supported in this browser. Try Chrome on Android or desktop.');
+    return;
+  }
+
+  if (isWAMicActive) {
+    waRecognition.stop();
+  } else {
+    try {
+      waRecognition.lang = state.currentLang;
+      waRecognition.start();
+    } catch (err) {
+      console.warn(err);
+    }
+  }
+}
+
+function handleWAInputKey(e) {
+  if (e.key === 'Enter') {
+    sendWATextMessage();
+  }
+}
+
+function sendWATextMessage() {
+  const input = document.getElementById('waTextInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+
+  const chatBody = document.getElementById('waChatBody');
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  // Append user message
+  const userBubble = document.createElement('div');
+  userBubble.className = 'wa-bubble wa-user';
+  userBubble.innerHTML = `
+    <div>${text}</div>
+    <div style="font-size:11px;color:#64748b;text-align:right;margin-top:2px;">${time} ✓✓</div>
+  `;
+  chatBody.appendChild(userBubble);
+  chatBody.scrollTop = chatBody.scrollHeight;
+
+  // Process response
+  document.getElementById('waStatusText').textContent = 'typing...';
+  setTimeout(() => {
+    document.getElementById('waStatusText').textContent = 'online · official grievance line';
+    if (text.toLowerCase().includes('status')) {
+      respondWAStatus();
+    } else {
+      processWAVoiceNote(text, 'Hindi');
+    }
+  }, 900);
+}
+
+function simulateWAVoice(preset) {
+  let sampleText = '';
+  let lang = 'Hindi';
+
+  if (preset === 'Hindi') {
+    sampleText = 'पिछले महीने आठ सौ रुपये सैलरी में से कट गए, शर्मा स्टाफिंग ने कोई वजह नहीं बताई।';
+    lang = 'Hindi';
+  } else if (preset === 'English') {
+    sampleText = 'My monthly salary was delayed by 18 days by QuickHire Manpower without notice.';
+    lang = 'English';
+  } else if (preset === 'Tamil') {
+    sampleText = '1200 ரூபாய் பிடித்தம் செய்தார்கள், அபెక్ஸ் நிறுவனம் எந்த காரணமும் கூறவில்லை.';
+    lang = 'Tamil';
+  }
+
+  processWAVoiceNote(sampleText, lang);
+}
+
+async function processWAVoiceNote(userUtterance, lang) {
+  const chatBody = document.getElementById('waChatBody');
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  // 1. Append User Audio Bubble
+  const userBubble = document.createElement('div');
+  userBubble.className = 'wa-bubble wa-user';
+  userBubble.innerHTML = `
+    <div class="wa-audio-card">
+      <button class="wa-play-btn" onclick="playWAAudio('${userUtterance.replace(/'/g, "\\'")}')">▶</button>
+      <div class="wa-audio-track"></div>
+      <span style="font-size:12px;color:#475569;font-weight:700;">0:12</span>
+    </div>
+    <div style="font-size:14px;color:#1e293b;margin-top:4px;">"${userUtterance}"</div>
+    <div style="font-size:11px;color:#64748b;text-align:right;margin-top:2px;">${time} ✓✓</div>
+  `;
+  chatBody.appendChild(userBubble);
+  chatBody.scrollTop = chatBody.scrollHeight;
+
+  // 2. Extract Entities
+  let issue = 'Unexplained Deduction';
+  let amount = '₹800';
+  let agency = 'Sharma Staffing Services';
+  let month = 'October';
+
+  const lower = userUtterance.toLowerCase();
+  if (lower.includes('delayed') || lower.includes('late') || lower.includes('लेट')) {
+    issue = 'Late Salary';
+    amount = '₹14,500';
+    agency = 'QuickHire Manpower';
+  }
+  if (lower.includes('1200') || lower.includes('tamil') || lower.includes('ரூபாய்')) {
+    issue = 'Unexplained Deduction';
+    amount = '₹1,200';
+    agency = 'Apex Facility Logistics';
+    month = 'September';
+  }
+
+  // 3. Save to backend /api/complaints
+  let complaintId = 'KS-2026-0005';
+  let deadline = '2026-12-30';
+  try {
+    const res = await fetch('/api/complaints', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        issue,
+        amount,
+        month,
+        agency,
+        details: userUtterance,
+        language: lang,
+        workerPhone: '9845012345'
+      })
+    });
+    const data = await res.json();
+    complaintId = data.data.id;
+    deadline = data.data.deadlineDate;
+    loadEmployerComplaints(); // update employer queue
+  } catch (err) {
+    console.warn(err);
+  }
+
+  // 4. Bot Reply Simulation
+  document.getElementById('waStatusText').textContent = 'recording audio note... 🎙️';
+  setTimeout(() => {
+    document.getElementById('waStatusText').textContent = 'online · official grievance line';
+    playChime('success');
+
+    const botReplyText = `नमस्ते! आपकी ${amount} ${issue} की शिकायत दर्ज कर ली गई है। संदर्भ संख्या ${complaintId} है।`;
+
+    const botBubble = document.createElement('div');
+    botBubble.className = 'wa-bubble wa-bot';
+    botBubble.innerHTML = `
+      <div class="wa-audio-card">
+        <button class="wa-play-btn" onclick="playWAAudio('${botReplyText.replace(/'/g, "\\'")}')">▶</button>
+        <div class="wa-audio-track"></div>
+        <span style="font-size:12px;color:#475569;font-weight:700;">0:08</span>
+      </div>
+      <div>${botReplyText}</div>
+      <div class="wa-receipt-card">
+        <div style="font-weight:800;color:#065f46;display:flex;justify-content:space-between;">
+          <span>📋 कामसाथी रसीद (Grievance Receipt)</span>
+          <span style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:10px;font-size:11px;">REGISTERED</span>
+        </div>
+        <div style="font-size:18px;font-weight:900;color:var(--primary);margin:4px 0;">${complaintId}</div>
+        <div style="font-size:13px;color:#334155;"><strong>समस्या:</strong> ${issue} (${amount})</div>
+        <div style="font-size:13px;color:#334155;"><strong>एजेंसी:</strong> ${agency}</div>
+        <div style="font-size:13px;color:#dc2626;font-weight:700;"><strong>समयसीमा (30-Day SLA):</strong> ${deadline}</div>
+        <div style="font-size:12px;color:#047857;margin-top:6px;">🔒 यह रसीद आपके पास सुरक्षित है (Independent Copy).</div>
+      </div>
+      <div style="font-size:11px;color:#64748b;text-align:right;margin-top:4px;">${time}</div>
+    `;
+    chatBody.appendChild(botBubble);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }, 1200);
+}
+
+function respondWAStatus() {
+  const chatBody = document.getElementById('waChatBody');
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  const statusBubble = document.createElement('div');
+  statusBubble.className = 'wa-bubble wa-bot';
+  statusBubble.innerHTML = `
+    <div>📢 <strong>शिकायत स्थिति (Status Check):</strong></div>
+    <div style="margin-top:4px;font-size:14px;">
+      संदर्भ संख्या: <strong>KS-2026-0001</strong><br>
+      स्थिति: <span style="background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:6px;font-weight:800;">Seen by employer</span><br>
+      बाकी दिन: <strong>5 दिन</strong> (नियोक्ता पेरोल समीक्षा कर रहा है)।
+    </div>
+    <div style="font-size:11px;color:#64748b;text-align:right;margin-top:4px;">${time}</div>
+  `;
+  chatBody.appendChild(statusBubble);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function playWAAudio(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = state.currentLang || 'hi-IN';
+  utterance.rate = 0.95;
+  window.speechSynthesis.speak(utterance);
+}
+
 // Window Onload Initialization
 window.addEventListener('DOMContentLoaded', () => {
   initSpeech();
+  initWARecognition();
   checkBackendHealth();
   loadEmployerComplaints();
 

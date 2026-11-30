@@ -25,7 +25,7 @@ body {
   background-color: var(--bg-light);
   color: var(--text-main);
   line-height: 1.5;
-  font-size: 20px; /* High legibility for factory sunlight */
+  font-size: 19px; /* High legibility for factory sunlight */
   min-height: 100vh;
 }
 
@@ -33,7 +33,7 @@ body {
 .app-header {
   background: var(--primary);
   color: #ffffff;
-  padding: 16px 20px;
+  padding: 16px 24px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -46,7 +46,7 @@ body {
 .brand-group {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .brand-icon {
@@ -75,20 +75,24 @@ body {
 
 .header-badges {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
 }
 
 .badge {
-  padding: 4px 10px;
+  padding: 6px 14px;
   border-radius: 20px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
 }
 
-.badge-zero-key {
-  background: #10b981;
+.badge-live {
+  background: #059669;
   color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .badge-lang {
@@ -129,20 +133,36 @@ body {
   background: var(--primary-light);
 }
 
-/* Main Container */
+/* Main Container Layout */
 .main-content {
-  max-width: 900px;
+  width: 100%;
+  padding: 24px 20px 100px;
   margin: 0 auto;
-  padding: 20px 16px 100px;
 }
 
-/* Tab Panels */
+/* Tab Panels Width Constraints */
 .tab-panel {
   display: none;
 }
 
 .tab-panel.active {
   display: block;
+}
+
+#workerTab {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+#employerTab {
+  max-width: 1560px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+#whatsappTab {
+  max-width: 840px;
+  margin: 0 auto;
 }
 
 /* Language Selection Card */
@@ -698,43 +718,80 @@ body {
   gap: 8px;
 }
 
-/* Employer Tab Styles */
+/* ==================== EMPLOYER TAB: EXPANDED FULL PAGE ==================== */
 .employer-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
 .advance-btn {
   min-height: var(--touch-target);
-  padding: 10px 20px;
+  padding: 12px 24px;
   background: #ea580c;
   color: white;
   border: none;
-  border-radius: 10px;
-  font-size: 17px;
+  border-radius: 12px;
+  font-size: 18px;
   font-weight: 800;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3);
+  transition: background 0.15s ease;
 }
 
 .advance-btn:hover {
   background: #c2410c;
 }
 
-.table-responsive {
+/* Enterprise Queue Metrics Cards */
+.queue-metrics-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.metric-card {
+  background: #ffffff;
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.metric-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metric-val {
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--text-main);
+  margin-top: 4px;
+}
+
+.metric-val.green { color: #059669; }
+.metric-val.red { color: #dc2626; }
+.metric-val.blue { color: var(--primary); }
+
+/* Full-Width Table Container */
+.table-responsive-container {
   width: 100%;
   overflow-x: auto;
   background: #ffffff;
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid var(--border-color);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
 }
 
 .complaint-table {
@@ -745,17 +802,24 @@ body {
 }
 
 .complaint-table th {
-  background: #f1f5f9;
-  padding: 14px 16px;
+  background: #f8fafc;
+  padding: 16px 18px;
   font-weight: 800;
   color: var(--primary-dark);
   border-bottom: 2px solid var(--border-color);
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
 }
 
 .complaint-table td {
-  padding: 14px 16px;
+  padding: 16px 18px;
   border-bottom: 1px solid #e2e8f0;
   vertical-align: middle;
+}
+
+.complaint-table tr:hover {
+  background-color: #f8fafc;
 }
 
 .complaint-table tr.overdue {
@@ -768,8 +832,8 @@ body {
 
 .status-tag {
   display: inline-block;
-  padding: 4px 10px;
-  border-radius: 16px;
+  padding: 6px 12px;
+  border-radius: 20px;
   font-size: 13px;
   font-weight: 800;
 }
@@ -795,111 +859,255 @@ body {
 }
 
 .action-sm-btn {
-  padding: 6px 12px;
+  padding: 8px 16px;
   font-size: 14px;
   font-weight: 700;
   background: var(--primary);
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
+  transition: opacity 0.15s ease;
 }
 
-/* WhatsApp Mobile Preview Mode */
+.action-sm-btn:hover {
+  opacity: 0.9;
+}
+
+/* ==================== INTERACTIVE WHATSAPP SIMULATION ==================== */
 .phone-mockup-container {
   display: flex;
   justify-content: center;
-  margin-top: 20px;
+  margin-top: 10px;
 }
 
 .phone-mockup {
-  width: 380px;
+  width: 440px;
   max-width: 100%;
   background: #efeae2;
-  border-radius: 28px;
-  border: 8px solid #1f2937;
-  box-shadow: 0 16px 36px rgba(0,0,0,0.25);
+  border-radius: 32px;
+  border: 10px solid #1f2937;
+  box-shadow: 0 20px 45px rgba(0,0,0,0.28);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 640px;
 }
 
 .phone-header {
   background: #075e54;
   color: white;
-  padding: 12px 16px;
+  padding: 14px 18px;
   display: flex;
   align-items: center;
   gap: 12px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+  z-index: 10;
 }
 
 .phone-avatar {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   background: #128c7e;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
+  font-size: 16px;
+  color: white;
 }
 
 .phone-chat-body {
+  flex: 1;
   padding: 16px;
-  min-height: 420px;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  background-image: radial-gradient(#d4cdc3 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 .wa-bubble {
-  max-width: 85%;
+  max-width: 86%;
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: 12px;
   font-size: 15px;
-  line-height: 1.4;
-  position: relative;
+  line-height: 1.45;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  word-break: break-word;
 }
 
 .wa-bot {
   background: #ffffff;
   align-self: flex-start;
-  border-top-left-radius: 0;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  border-top-left-radius: 2px;
 }
 
 .wa-user {
   background: #d9fdd3;
   align-self: flex-end;
-  border-top-right-radius: 0;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  border-top-right-radius: 2px;
 }
 
-.wa-audio-bar {
+.wa-audio-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(0,0,0,0.04);
+  padding: 8px 12px;
+  border-radius: 24px;
+  margin: 6px 0;
+}
+
+.wa-play-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #075e54;
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.wa-audio-track {
+  flex: 1;
+  height: 6px;
+  background: #cbd5e1;
+  border-radius: 4px;
+  position: relative;
+}
+
+.wa-audio-track::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 45%;
+  height: 100%;
+  background: #075e54;
+  border-radius: 4px;
+}
+
+.wa-receipt-card {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 6px;
+}
+
+.wa-quick-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 12px;
+  background: #e5ddd5;
+  border-top: 1px solid #d1d5db;
+}
+
+.wa-chip {
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 12px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  cursor: pointer;
+  color: var(--primary-dark);
+}
+
+.wa-chip:hover {
+  background: #dbeafe;
+}
+
+.wa-input-bar {
+  background: #f0f2f5;
+  padding: 10px 14px;
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(0,0,0,0.04);
-  padding: 6px 10px;
-  border-radius: 20px;
-  margin-top: 4px;
+  border-top: 1px solid #e2e8f0;
 }
 
-@media (max-width: 640px) {
+.wa-input-bar input {
+  flex: 1;
+  height: 44px;
+  border-radius: 22px;
+  border: 1px solid #cbd5e1;
+  padding: 0 16px;
+  font-size: 15px;
+  outline: none;
+}
+
+.wa-input-bar input:focus {
+  border-color: #075e54;
+}
+
+.wa-action-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: transform 0.15s ease;
+}
+
+.wa-mic-btn {
+  background: #128c7e;
+  color: white;
+}
+
+.wa-mic-btn.recording {
+  background: #dc2626;
+  animation: pulse 1s infinite;
+}
+
+.wa-send-btn {
+  background: #075e54;
+  color: white;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 768px) {
   body {
-    font-size: 18px;
+    font-size: 17px;
   }
   .app-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
+    gap: 10px;
+    padding: 14px 16px;
   }
   .header-badges {
     width: 100%;
     justify-content: space-between;
+  }
+  .tab-btn {
+    font-size: 16px;
+  }
+  .queue-metrics-bar {
+    grid-template-columns: repeat(2, 1fr);
   }
   .assistant-text {
     font-size: 19px;
   }
   .receipt-id {
     font-size: 26px;
+  }
+  .phone-mockup {
+    width: 100%;
+    height: 560px;
+    border-width: 6px;
   }
 }
