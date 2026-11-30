@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  kaamsaathi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kaamsaathi-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - SARVAM_AI_API_KEY=${SARVAM_AI_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - WHISPER_ENDPOINT=${WHISPER_ENDPOINT:-}

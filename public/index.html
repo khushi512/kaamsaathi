@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KaamSaathi (कामसाथी) - Voice AI Wage Grievance Assistant</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Navigation & Branding -->
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-icon">🎙️</div>
+      <div>
+        <div class="brand-title">KaamSaathi (कामसाथी)</div>
+        <div class="brand-subtitle">Voice-First Grievance Redressal for Contract Workers</div>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="badge badge-zero-key" id="healthStatusText">Zero-Key Autonomous Mode</span>
+      <span class="badge badge-lang" id="currentLangBadge">हिन्दी</span>
+    </div>
+  </header>
+
+  <!-- High-contrast Navigation Tabs -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="workerTab" onclick="switchTab('workerTab')">
+      <span>🎤 Worker Voice Line</span>
+    </button>
+    <button class="tab-btn" data-tab="employerTab" onclick="switchTab('employerTab')">
+      <span>🏢 Agency & Employer Queue</span>
+    </button>
+    <button class="tab-btn" data-tab="whatsappTab" onclick="switchTab('whatsappTab')">
+      <span>💬 WhatsApp Mode</span>
+    </button>
+  </nav>
+
+  <!-- Main Content Layout -->
+  <main class="main-content">
+
+    <!-- ==================== TAB 1: WORKER VOICE LINE ==================== -->
+    <section id="workerTab" class="tab-panel active">
+      
+      <!-- Multilingual Selection Bar -->
+      <div class="lang-card">
+        <div class="section-label">
+          <span>🌐 Choose Language / भाषा चुनें</span>
+        </div>
+        <div class="lang-grid">
+          <button class="lang-pill selected" data-lang="hi-IN" onclick="selectLanguage('hi-IN')">
+            <span>हिन्दी / Hinglish</span>
+            <span class="lang-sub">Hindi</span>
+          </button>
+          <button class="lang-pill" data-lang="en-IN" onclick="selectLanguage('en-IN')">
+            <span>English</span>
+            <span class="lang-sub">Indian English</span>
+          </button>
+          <button class="lang-pill" data-lang="kn-IN" onclick="selectLanguage('kn-IN')">
+            <span>ಕನ್ನಡ</span>
+            <span class="lang-sub">Kannada</span>
+          </button>
+          <button class="lang-pill" data-lang="ta-IN" onclick="selectLanguage('ta-IN')">
+            <span>தமிழ்</span>
+            <span class="lang-sub">Tamil</span>
+          </button>
+          <button class="lang-pill" data-lang="te-IN" onclick="selectLanguage('te-IN')">
+            <span>తెలుగు</span>
+            <span class="lang-sub">Telugu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Emergency Callout (Revealed if sensitive keywords detected) -->
+      <div id="emergencyBox" class="emergency-callout">
+        <div class="emergency-title">
+          <span>🚨 Emergency & Sensitive Case Escalation</span>
+        </div>
+        <p>Urgent safety or harassment matter detected. Automated questioning paused. You are being connected to an immediate human support officer.</p>
+        <button class="emergency-btn" onclick="alert('Direct hotline dialer opened: 1800-889-5226')">
+          📞 Speak to Welfare Officer Immediately
+        </button>
+      </div>
+
+      <!-- Voice Interaction Hero Box -->
+      <div class="voice-hero">
+        <div id="statusIndicator" class="status-indicator idle">
+          <span class="dot-pulse"></span>
+          <span>तैयार / Ready to Speak</span>
+        </div>
+
+        <!-- Big Center Pulsing Mic -->
+        <div class="mic-wrapper" id="micWrapper">
+          <div class="pulse-ring"></div>
+          <button class="mic-btn" id="micBtn" onclick="toggleMic()" aria-label="Toggle Microphone">
+            🎙️
+          </button>
+        </div>
+        <p style="font-weight:700;color:var(--text-muted);font-size:16px;">
+          माइक दबाएं और बोलें / Tap Mic & Speak
+        </p>
+
+        <!-- Assistant Readout Box (Large, Sunlight Readable) -->
+        <div class="assistant-line-box">
+          <div class="assistant-speaker-tag">
+            <span>🤖 कामसाथी (KaamSaathi)</span>
+          </div>
+          <div class="assistant-text" id="assistantText">
+            नमस्ते, मैं कामसाथी हूँ। अपनी परेशानी अपनी भाषा में बताइए। आपकी शिकायत आपकी एजेंसी को भेजी जाएगी।
+          </div>
+        </div>
+
+        <!-- Live Worker Transcript -->
+        <div class="user-transcript-box">
+          <div class="user-speaker-tag">
+            <span>🗣️ आपकी आवाज़ (Live Voice Transcript)</span>
+          </div>
+          <div class="user-transcript-text" id="userTranscript">
+            आपकी आवाज़ यहाँ दिखाई देगी...
+          </div>
+        </div>
+
+        <!-- Contextual Quick Action Pills -->
+        <div class="quick-voice-actions" id="quickActions">
+          <button class="voice-chip-btn" onclick="speakAloud(state.lastAssistantLine)">
+            <span>🔊 दोबारा बोलो / Repeat</span>
+          </button>
+          <button class="voice-chip-btn" onclick="checkGrievanceStatus()">
+            <span>📢 स्टेटस बताओ / Check Status</span>
+          </button>
+          <button class="voice-chip-btn" onclick="triggerHumanHandoff()">
+            <span>👤 इंसान से बात कराओ / Talk to Person</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Extracted Details Live Summary -->
+      <div id="extractedCard" class="extracted-card" style="display:none;">
+        <div class="section-label">
+          <span>📋 Extracted Information / समझी गई जानकारी</span>
+        </div>
+        <div class="fields-grid">
+          <div class="field-box">
+            <div class="field-label">Issue Type / समस्या</div>
+            <div class="field-val highlight" id="extIssue">Unexplained Deduction</div>
+          </div>
+          <div class="field-box">
+            <div class="field-label">Amount / रकम</div>
+            <div class="field-val" id="extAmount">Pending</div>
+          </div>
+          <div class="field-box">
+            <div class="field-label">Month / महीना</div>
+            <div class="field-val" id="extMonth">Pending</div>
+          </div>
+          <div class="field-box">
+            <div class="field-label">Agency / एजेंसी</div>
+            <div class="field-val" id="extAgency">Pending</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formal Voice & Text Receipt Section -->
+      <div id="receiptSection" class="receipt-box" style="display:none;">
+        <div class="receipt-header">
+          <div class="receipt-title">शिकायत रसीद (Formal Grievance Receipt)</div>
+          <div class="receipt-badge">दर्ज हो गई / REGISTERED</div>
+        </div>
+
+        <p style="font-size:15px;color:var(--text-muted);font-weight:700;">REFERENCE NUMBER</p>
+        <div class="receipt-id" id="receiptRefId">KS-2026-0004</div>
+
+        <div class="fields-grid" style="margin-top:14px;">
+          <div class="field-box">
+            <div class="field-label">समस्या (Issue)</div>
+            <div class="field-val" id="receiptIssue">₹800 Deduction</div>
+          </div>
+          <div class="field-box">
+            <div class="field-label">रकम (Amount)</div>
+            <div class="field-val" id="receiptAmount">₹800</div>
+          </div>
+          <div class="field-box">
+            <div class="field-label">एजेंसी (Agency)</div>
+            <div class="field-val" id="receiptAgency">Sharma Staffing</div>
+          </div>
+          <div class="field-box">
+            <div class="field-label">समाधान समयसीमा (30-Day SLA Deadline)</div>
+            <div class="field-val highlight" id="receiptDeadline">2026-12-30</div>
+          </div>
+        </div>
+
+        <div class="ownership-note">
+          <span>🔒 यह रसीद आपके पास सुरक्षित है (This copy belongs to you independently).</span>
+        </div>
+
+        <button class="whatsapp-share-btn" onclick="shareOnWhatsApp()">
+          <span>📱 Send to My WhatsApp (रसीद व्हाट्सएप पर पाएं)</span>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: EMPLOYER & AGENCY QUEUE ==================== -->
+    <section id="employerTab" class="tab-panel">
+      
+      <div class="employer-toolbar">
+        <div>
+          <h2 style="font-size:24px;font-weight:800;color:var(--primary-dark)">Principal Employer & Agency Grievance Queue</h2>
+          <p style="font-size:15px;color:var(--text-muted)">Statutory 30-day dispute resolution monitoring for principal employers.</p>
+        </div>
+        <button class="advance-btn" onclick="advanceDemoDays()">
+          <span>⏩ Advance 31 Days (Demo SLA Breach)</span>
+        </button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="complaint-table">
+          <thead>
+            <tr>
+              <th>Reference ID</th>
+              <th>Worker</th>
+              <th>Issue & Details</th>
+              <th>Amount</th>
+              <th>Staffing Agency</th>
+              <th>Days Left</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="complaintsTableBody">
+            <!-- Dynamically populated from /api/complaints -->
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 3: WHATSAPP MODE SIMULATION ==================== -->
+    <section id="whatsappTab" class="tab-panel">
+      
+      <div style="text-align:center;margin-bottom:16px;">
+        <h2 style="font-size:24px;font-weight:800;color:var(--primary-dark)">WhatsApp Voice Bot Experience</h2>
+        <p style="font-size:16px;color:var(--text-muted)">Workers can simply send voice notes to the verified KaamSaathi WhatsApp Number.</p>
+      </div>
+
+      <div class="phone-mockup-container">
+        <div class="phone-mockup">
+          <div class="phone-header">
+            <div class="phone-avatar">KS</div>
+            <div>
+              <div style="font-weight:800;font-size:16px;">KaamSaathi Verified Bot ✓</div>
+              <div style="font-size:12px;opacity:0.85;">online · official grievance line</div>
+            </div>
+          </div>
+          <div class="phone-chat-body">
+            <div class="wa-bubble wa-bot">
+              नमस्ते! मैं कामसाथी हूँ। आप अपनी भाषा में वॉइस नोट (Voice Note) भेजकर सैलरी या कटौतियों की शिकायत दर्ज करा सकते हैं।
+            </div>
+            <div class="wa-bubble wa-user">
+              <div class="wa-audio-bar">
+                <span>▶️</span>
+                <span>━━━━━●━━</span>
+                <span style="font-size:12px;">0:14</span>
+              </div>
+              <small style="color:#555">"Pichle mahine aath sau rupaye salary me se kat gaye..."</small>
+            </div>
+            <div class="wa-bubble wa-bot">
+              <div style="font-weight:700;color:#075e54">कामसाथी रसीद (KaamSaathi Receipt)</div>
+              <div>संदर्भ संख्या: <strong>KS-2026-0001</strong></div>
+              <div>समस्या: ₹800 unexplained deduction</div>
+              <div>एजेंसी: Sharma Staffing Services</div>
+              <div>समयसीमा: 30 दिन</div>
+              <div style="margin-top:6px;font-size:12px;color:#047857;">✓ आपकी एजेंसी और प्रिंसिपल एम्प्लॉयर को सूचना भेज दी गई है।</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
