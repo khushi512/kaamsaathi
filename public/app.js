@@ -410,7 +410,23 @@ function handleWorkerUtterance(rawText) {
     }
   }
 
-  // 6. Comprehensive Entity Extraction Flow
+  // 6. If previous complaint was already recorded:
+  if (state.step === 'RECORDED') {
+    // Did worker ask for new grievance?
+    if (/naya|nai|new|doosra|another|agli|ek aur|agla|different|dusri|ಮತ್ತೊಂದು|ಇನ್ನೊಂದು|மற்றொரு|మరొక/.test(text)) {
+      resetNewComplaint(true);
+      return;
+    }
+    // Did worker ask for status / follow-up?
+    if (/status|follow|kya hua|update|track|stithi|స్థితి|நிலை|ప్రగతి/.test(text)) {
+      checkGrievanceStatus();
+      return;
+    }
+    // Otherwise, the worker is describing a NEW complaint directly!
+    resetNewComplaint(false);
+  }
+
+  // 7. Comprehensive Entity Extraction Flow
   extractEntitiesFromUtterance(text, rawText);
 
   // Check what remains missing and ask one by one
@@ -825,14 +841,84 @@ function updateExtractedCardUI() {
 }
 
 // Reset for New Complaint
-function resetNewComplaint() {
+function resetNewComplaint(shouldSpeak = true) {
   state.step = 'INITIAL';
   state.missingField = null;
   state.complaintDraft = { issue: '', amount: '', month: '', agency: '', details: '' };
-  receiptSection.style.display = 'none';
-  extractedCard.style.display = 'none';
+  state.consecutiveFailures = 0;
+  
+  if (receiptSection) receiptSection.style.display = 'none';
+  if (extractedCard) extractedCard.style.display = 'none';
+  const followupEl = document.getElementById('followupPanel');
+  if (followupEl) followupEl.style.display = 'none';
+  
   userTranscriptEl.textContent = 'आपकी आवाज़ यहाँ दिखाई देगी...';
-  selectLanguage(state.currentLang);
+  
+  // Reset quick action buttons
+  quickActionsEl.innerHTML = `
+    <button class="voice-chip-btn" onclick="speakAloud(state.lastAssistantLine)">
+      <span>🔊 दोबारा बोलो / Repeat</span>
+    </button>
+    <button class="voice-chip-btn" onclick="checkGrievanceStatus()">
+      <span>📢 स्टेटस बताओ / Check Status</span>
+    </button>
+    <button class="voice-chip-btn" onclick="showAssistivePad()">
+      <span>👆 बटन से चुनें / Tap Choices</span>
+    </button>
+    <button class="voice-chip-btn" onclick="triggerHumanHandoff()">
+      <span>👤 इंसान से बात कराओ / Talk to Person</span>
+    </button>
+  `;
+  
+  // Smoothly scroll back up to the microphone
+  document.getElementById('workerTab').scrollIntoView({ behavior: 'smooth' });
+
+  if (shouldSpeak) {
+    const promptLine = 'जी, अपनी दूसरी समस्या बताइए। मैं सुन रहा हूँ।';
+    speakAloud(promptLine, () => {
+      startListening();
+    });
+  } else {
+    startListening();
+  }
+}
+
+// Open Follow-up flow for existing grievance
+function openFollowupFlow() {
+  const panel = document.getElementById('followupPanel');
+  if (!panel) return;
+  const targetId = state.latestReferenceId || 'KS-2026-0004';
+  const refTextEl = document.getElementById('followupRefIdText');
+  if (refTextEl) refTextEl.textContent = targetId;
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth' });
+  const digitReadout = targetId.split('').join(' ');
+  speakAloud(`शिकायत नंबर ${digitReadout} के लिए आप जो भी बात या फॉलो-अप नोट जोड़ना चाहते हैं, बोलिए या टाइप करें।`);
+}
+
+// Submit Follow-up Note to Backend
+async function submitFollowupNote() {
+  const input = document.getElementById('followupNoteInput');
+  const note = input ? input.value.trim() : '';
+  if (!note) {
+    alert('Please enter or speak a note to save.');
+    return;
+  }
+  const targetId = state.latestReferenceId || 'KS-2026-0004';
+  try {
+    await fetch(`/api/complaints/${targetId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ employerNote: `Worker Follow-up: ${note}` })
+    });
+    playChime('success');
+    speakAloud('आपका फॉलो-अप नोट शिकायत के साथ जोड़ दिया गया है।');
+    alert(`Follow-up note saved to complaint ${targetId}!`);
+    if (input) input.value = '';
+    loadEmployerComplaints();
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 // WhatsApp Share Mock

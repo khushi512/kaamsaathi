@@ -257,9 +257,29 @@
           <span>🔒 यह रसीद आपके पास सुरक्षित है (This copy belongs to you independently).</span>
         </div>
 
+        <!-- Receipt Action Buttons: WhatsApp Share, File Another Grievance, Follow-up -->
         <button class="whatsapp-share-btn" onclick="shareOnWhatsApp()">
           <span>📱 Send to My WhatsApp (रसीद व्हाट्सएप पर पाएं)</span>
         </button>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:12px;margin-top:14px;">
+          <button class="action-card-btn primary-action" onclick="resetNewComplaint()">
+            <span>➕ File Another Grievance<br><small style="font-weight:500;">(दूसरी शिकायत दर्ज करें)</small></span>
+          </button>
+          <button class="action-card-btn secondary-action" onclick="openFollowupFlow()">
+            <span>📢 Follow-up & Add Note<br><small style="font-weight:500;">(पुरानी शिकायत का फॉलो-अप)</small></span>
+          </button>
+        </div>
+
+        <!-- Follow-up Notes Panel (revealed on click) -->
+        <div id="followupPanel" style="display:none;background:#f8fafc;border:2px dashed var(--primary);border-radius:12px;padding:16px;margin-top:16px;">
+          <h4 style="font-size:18px;font-weight:800;color:var(--primary);margin-bottom:8px;">📢 Follow-up on Grievance: <span id="followupRefIdText">KS-2026-0004</span></h4>
+          <p style="font-size:15px;color:var(--text-muted);margin-bottom:12px;">Speak or add a note regarding what the supervisor or contractor told you:</p>
+          <div style="display:flex;gap:10px;">
+            <input type="text" id="followupNoteInput" placeholder="e.g. Supervisor said payroll will review this Friday..." style="flex:1;height:48px;padding:0 14px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;">
+            <button onclick="submitFollowupNote()" style="padding:0 20px;height:48px;background:var(--primary);color:white;border:none;border-radius:8px;font-weight:800;cursor:pointer;">Save Note</button>
+          </div>
+        </div>
       </div>
 
     </section>
