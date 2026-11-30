@@ -13,6 +13,7 @@ const LANGUAGES = {
     sub: 'Hindi / Hinglish',
     greeting: 'नमस्ते, मैं कामसाथी हूँ। अपनी परेशानी अपनी भाषा में बताइए। आपकी शिकायत आपकी एजेंसी को भेजी जाएगी।',
     listening: 'सुन रहा हूँ... बोलिए',
+    clarifyIssue: 'आपको क्या परेशानी हुई? क्या आपकी तनख्वाह कटी, देर से मिली या ओवरटाइम का पैसा नहीं मिला?',
     clarifyMonth: 'किस महीने का पैसा है? जैसे पिछला महीना या अक्टूबर?',
     clarifyAmount: 'कितने रुपये का मसला है? बोलिए जैसे आठ सौ या पाँच हज़ार।',
     clarifyAgency: 'आपको कौन सी कंपनी या एजेंसी पगार देती है?',
@@ -32,6 +33,7 @@ const LANGUAGES = {
     sub: 'Indian English',
     greeting: 'Namaste, I am KaamSaathi. Tell me your problem in your own words. Your complaint will be shared with your agency.',
     listening: 'Listening... please speak',
+    clarifyIssue: 'Could you tell me what happened? Was your salary deducted, delayed, or was your overtime payment missing?',
     clarifyMonth: 'Which month was this payment for?',
     clarifyAmount: 'How much money was deducted or delayed? For example, eight hundred or five thousand.',
     clarifyAgency: 'Which staffing agency or company pays your wage?',
@@ -212,10 +214,13 @@ function initSpeech() {
 
   state.recognition.onresult = (event) => {
     // If worker speaks while assistant is talking, immediately cut off speech
-    if (window.speechSynthesis && window.speechSynthesis.speaking) {
-      window.speechSynthesis.cancel();
-      state.isSpeaking = false;
-    }
+    if (state.isListening && state.step !== 'RECORDED' && !state.isSpeaking) {
+  try {
+    state.recognition.start();
+  } catch (e) {}
+} else {
+  stopWaveAnimation();
+}
 
     let interimTranscript = '';
     let finalTranscript = '';
@@ -256,7 +261,7 @@ function initSpeech() {
     if (state.isListening && state.step !== 'RECORDED') {
       try {
         state.recognition.start();
-      } catch (e) {}
+      } catch (e) { }
     } else {
       stopWaveAnimation();
     }
@@ -272,6 +277,12 @@ function speakAloud(text, callback) {
   }
 
   window.speechSynthesis.cancel();
+  // Pause microphone recognition while the assistant speaks
+if (state.recognition && state.isListening) {
+  try {
+    state.recognition.stop();
+  } catch (e) {}
+}
   state.isSpeaking = true;
   state.lastAssistantLine = text;
   assistantTextEl.textContent = text;
@@ -286,8 +297,8 @@ function speakAloud(text, callback) {
   const voices = window.speechSynthesis.getVoices();
   const langPrefix = state.currentLang.split('-')[0];
   const bestVoice = voices.find(v => v.lang === state.currentLang) ||
-                    voices.find(v => v.lang.startsWith(langPrefix)) ||
-                    voices.find(v => v.lang.includes('hi') || v.lang.includes('IN'));
+    voices.find(v => v.lang.startsWith(langPrefix)) ||
+    voices.find(v => v.lang.includes('hi') || v.lang.includes('IN'));
   if (bestVoice) {
     utterance.voice = bestVoice;
   }
@@ -297,12 +308,22 @@ function speakAloud(text, callback) {
     updateStatus('listening', LANGUAGES[state.currentLang].listening);
     resetSilenceTimers();
     if (callback) callback();
+    if (state.isListening && state.step !== 'RECORDED' && state.recognition) {
+  try {
+    state.recognition.start();
+  } catch (e) {}
+}
   };
 
   utterance.onerror = () => {
     state.isSpeaking = false;
     updateStatus('idle', 'तैयार / Ready');
     if (callback) callback();
+    if (state.isListening && state.step !== 'RECORDED' && state.recognition) {
+  try {
+    state.recognition.start();
+  } catch (e) {}
+}
   };
 
   window.speechSynthesis.speak(utterance);
@@ -363,7 +384,7 @@ function handleWorkerUtterance(rawText) {
 
   // 2. Repeat Request ("dobara bolo", "repeat", "malli cheppu", "marubadiyum")
   if (text.includes('dobara') || text.includes('repeat') || text.includes('phir se') ||
-      text.includes('malli') || text.includes('marubadiyum') || text.includes('innomme') || text.includes('ಮತ್ತೆ')) {
+    text.includes('malli') || text.includes('marubadiyum') || text.includes('innomme') || text.includes('ಮತ್ತೆ')) {
     if (state.lastAssistantLine) {
       speakAloud(state.lastAssistantLine);
       return;
@@ -372,15 +393,15 @@ function handleWorkerUtterance(rawText) {
 
   // 3. Human Handoff Request ("insaan", "person", "agent", "officer")
   if (text.includes('insaan') || text.includes('person') || text.includes('agent') ||
-      text.includes('officer') || text.includes('baat karao') || text.includes('ಅಧಿಕಾರಿ') ||
-      text.includes('அதிகாரி') || text.includes('అధికారి')) {
+    text.includes('officer') || text.includes('baat karao') || text.includes('ಅಧಿಕಾರಿ') ||
+    text.includes('அதிகாரி') || text.includes('అధికారి')) {
     triggerHumanHandoff();
     return;
   }
 
   // 4. Status Inquiry ("status batao", "kya hua", "stithi")
   if (text.includes('status') || text.includes('kya hua') || text.includes('stithi') ||
-      text.includes('ಸ್ಥಿತಿ') || text.includes('நிலை') || text.includes('స్థితి')) {
+    text.includes('ಸ್ಥಿತಿ') || text.includes('நிலை') || text.includes('స్థితి')) {
     checkGrievanceStatus();
     return;
   }
@@ -440,7 +461,7 @@ function extractEntitiesFromUtterance(text, rawText) {
   // Issue Detection
   if (!state.complaintDraft.issue || state.missingField === 'issue') {
     // 1. Unexplained Deduction
-    if (/kat|deduction|deduct|paisa kat|cut|kam aaya|ಕಡಿತ|ಹಿಡಿತ|ಹಿಡಿದಿದ್ದಾರೆ|kadita|hidita|பிடித்தம்|குறைவு|piditham|kuraithu|కోత|తగ్గించారు|కట్|kota|taggindi/.test(text)) {
+    if (/kaat|kat|काट|कटौती|कटे|deduction|deducted|deduct|salary cut|paisa kat|cut|kam aaya|कम मिले|पैसे काट|ಕಡಿತ|ಹಿಡಿತ|ಹಿಡಿದಿದ್ದಾರೆ|kadita|hidita|பிடித்தம்|குறைவு|piditham|kuraithu|కోత|తగ్గించారు|కట్|kota|taggindi/.test(text)) {
       state.complaintDraft.issue = 'Unexplained Deduction';
     }
     // 2. Late Salary
@@ -458,9 +479,7 @@ function extractEntitiesFromUtterance(text, rawText) {
     // 5. Shift Alteration
     else if (/shift|badal|transfer|ವರ್ಗಾವಣೆ|ಶಿಫ್ಟ್|பணி மாற்றம்|ஷிப்ட்|షిఫ్ట్ మార్పు/.test(text)) {
       state.complaintDraft.issue = 'Shift Alteration';
-    } else {
-      if (!state.complaintDraft.issue) state.complaintDraft.issue = 'Wage & Deduction Dispute';
-    }
+    } 
   }
 
   // Amount Extraction (Supports numeric digits and spoken numbers in all 5 languages)
@@ -535,15 +554,15 @@ function parseSpokenAmount(text) {
 function parseSpokenMonth(text) {
   // Relative Terms (Last month, this month)
   if (text.includes('pichle mahine') || text.includes('pichla mahina') || text.includes('last month') ||
-      text.includes('ಕಳೆದ ತಿಂಗಳು') || text.includes('kaleda tingalu') ||
-      text.includes('கடந்த மாதம்') || text.includes('kadantha matham') ||
-      text.includes('గత నెల') || text.includes('gatha nela')) {
+    text.includes('ಕಳೆದ ತಿಂಗಳು') || text.includes('kaleda tingalu') ||
+    text.includes('கடந்த மாதம்') || text.includes('kadantha matham') ||
+    text.includes('గత నెల') || text.includes('gatha nela')) {
     return 'October (Last Month)';
   }
   if (text.includes('is mahine') || text.includes('this month') ||
-      text.includes('ಈ ತಿಂಗಳು') || text.includes('ee tingalu') ||
-      text.includes('இந்த மாதம்') || text.includes('intha matham') ||
-      text.includes('ఈ నెల') || text.includes('ee nela')) {
+    text.includes('ಈ ತಿಂಗಳು') || text.includes('ee tingalu') ||
+    text.includes('இந்த மாதம்') || text.includes('intha matham') ||
+    text.includes('ఈ నెల') || text.includes('ee nela')) {
     return 'November (Current Cycle)';
   }
 
@@ -564,18 +583,35 @@ function parseSpokenMonth(text) {
   ];
 
   for (let m of months) {
-    if (m.terms.some(t => text.includes(t))) {
+    if (m.terms.some(t => {
+      if (/^[a-z]+$/i.test(t)) {
+        return new RegExp(`\\b${t}\\b`, 'i').test(text);
+      }
+      return text.includes(t);
+    })) {
       return m.name;
     }
   }
   return null;
 }
 
-// Parse Staffing Agency / Contractor Name
+// Parse Staffing Agency / Contractor Name (Robust & Never-Stuck)
 function parseAgencyName(text, rawText) {
+  // 1. If we explicitly asked "Which company or agency pays you?", capture user response directly!
+  if (state.missingField === 'agency') {
+    let clean = rawText.replace(/^(meri\s+agency|agency\s+hai|agency\s+ka\s+naam|company\s+ka\s+naam|company\s+hai|naam\s+hai|agency|company|contractor)\s*/i, '').trim();
+    // remove punctuation
+    clean = clean.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, '');
+    if (clean.length > 0) {
+      return clean.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    }
+  }
+
+  // 2. Known common agencies and brand patterns
   const commonAgencies = [
     'sharma staffing', 'sharma', 'quickhire', 'apex facility', 'teamlease', 'quess',
     'flipkart', 'amazon', 'zomato', 'swiggy', 'delhivery', 'contractor', 'agency',
+    'tata', 'reliance', 'maruti', 'honda', 'larsen', 'l&t', 'bajaj',
     'ಶರ್ಮಾ', 'ಕ್ವಿಕ್‌ಹೈರ್', 'ஏஜென்சி', 'ఏజెన్సీ'
   ];
 
@@ -589,15 +625,33 @@ function parseAgencyName(text, rawText) {
     }
   }
 
-  if (text.includes('agency') || text.includes('company') || text.includes('ಕಂಪನಿ') || text.includes('நிறுவனம்') || text.includes('కంపెనీ')) {
-    return 'Contract Staffing Agency';
+  // 3. Match patterns like "X staffing", "X logistics", "X services", "X agency", "X company", "X contractor"
+  const agencyPattern = text.match(/([a-z0-9\u0900-\u097F\u0C80-\u0CFF\u0B80-\u0BFF\u0C00-\u0C7F]+(?:\s+[a-z0-9\u0900-\u097F]+)?)\s+(?:staffing|agency|contractor|logistics|services|manpower|enterprises|pvt|ltd)/i);
+  if (agencyPattern && agencyPattern[0]) {
+    return agencyPattern[0].split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   }
+
+  if (text.includes('agency') || text.includes('company') || text.includes('ಕಂಪನಿ') || text.includes('நிறுவனம்') || text.includes('కంపెనీ') || text.includes('contractor')) {
+    return 'Staffing Contractor Agency';
+  }
+
+  // 4. Fallback if user spoke something while agency is missing
+  if (state.missingField === 'agency' && rawText.trim().length > 0) {
+    return rawText.trim().split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+
   return null;
 }
 
 // Prompt for next missing field or move to verification readback
 function promptForNextMissingField() {
   const cfg = LANGUAGES[state.currentLang];
+
+  if (!state.complaintDraft.issue) {
+  state.missingField = 'issue';
+  speakAloud(cfg.clarifyIssue);
+  return;
+}
 
   if (!state.complaintDraft.month) {
     state.missingField = 'month';
@@ -808,7 +862,7 @@ function stopListening() {
   clearTimeout(state.stageSilenceTimer1);
   clearTimeout(state.stageSilenceTimer2);
   if (state.recognition) {
-    try { state.recognition.stop(); } catch(e) {}
+    try { state.recognition.stop(); } catch (e) { }
   }
 }
 
@@ -846,14 +900,14 @@ function resetNewComplaint(shouldSpeak = true) {
   state.missingField = null;
   state.complaintDraft = { issue: '', amount: '', month: '', agency: '', details: '' };
   state.consecutiveFailures = 0;
-  
+
   if (receiptSection) receiptSection.style.display = 'none';
   if (extractedCard) extractedCard.style.display = 'none';
   const followupEl = document.getElementById('followupPanel');
   if (followupEl) followupEl.style.display = 'none';
-  
+
   userTranscriptEl.textContent = 'आपकी आवाज़ यहाँ दिखाई देगी...';
-  
+
   // Reset quick action buttons
   quickActionsEl.innerHTML = `
     <button class="voice-chip-btn" onclick="speakAloud(state.lastAssistantLine)">
@@ -869,7 +923,7 @@ function resetNewComplaint(shouldSpeak = true) {
       <span>👤 इंसान से बात कराओ / Talk to Person</span>
     </button>
   `;
-  
+
   // Smoothly scroll back up to the microphone
   document.getElementById('workerTab').scrollIntoView({ behavior: 'smooth' });
 
